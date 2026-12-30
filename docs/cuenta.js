@@ -14,10 +14,11 @@ const Cuenta = T => {
   const fuente = () => P ? 'tus datos cargados' : 'estimación con Aduanas', pais = i => i < 0 ? 'Sin país reconocido' : esc(D().paises[i]), sp = t => `<span>${t}</span>`;
   const elige = () => YO.empresa ? '' : `<label>Mi empresa<select id="cu-emp"><option value="">Elige tu empresa</option>${D().empresas.map((_, i) => i).filter(i => D().conImp.has(i)).sort((a, b) => vis(a).localeCompare(vis(b), 'es')).map(i => `<option value="${D().sE[i]}" ${i == yoE() ? 'selected' : ''}>${esc(vis(i))}</option>`).join('')}</select></label>`;
   const falta = () => `<div class="def"><b>Elige tu empresa o carga tus datos</b><p>Así esta sección compara tu empresa con el mercado.</p></div>`;
-  const TB = [['empresa', 'Mi empresa'], ['nacional', 'Mercado nacional'], ['internacional', 'Mercado internacional'], ['ajustes', 'Datos y correos']];
+  const TB = [['inicio', 'Mi competencia'], ['alertas', 'Mis alertas'], ['empresa', 'Mi empresa'], ['nacional', 'Mercado nacional'], ['internacional', 'Mercado internacional'], ['ajustes', 'Datos y correos']];
   const barra = a => `<nav class="sub" aria-label="Mi cuenta">${TB.map(([k, t]) => `<a href="#cuenta/${k}"${k == a ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
   const base = () => { const R = act(), M = mias(T.per()[1]), A = T.per()[2], n = A && mias(A), N = P && n && !n.length ? null : n; return {R, M, N, A: ant(), c: r => r[8]}; };
   const X = {
+    inicio: () => T.A.inicio(), alertas: () => T.A.ajustes(),
     empresa() {
       const {R, M, N, c} = base(), e = yoE(), V = sum(M, c), u = sum(M, r => r[6]), mk = grupo(R, 2, c), g = grupo(M, 2, c), todo = D().meses.map((_, i) => i), G = grupo(mias(todo), 0), E = P && e != null ? grupo(T.filtra(D().F.filter(r => r[1] == e)), 0) : null;
       if (e == null && !P) return falta();
@@ -55,7 +56,7 @@ const Cuenta = T => {
   };
   function prov() { const s = new Set(T.per()[1].map(i => D().meses[i])), m = new Map(); for (const f of P.filas) if (s.has(f[0])) m.set(f[6] || 'Sin proveedor', (m.get(f[6] || 'Sin proveedor') || 0) + (T.med() == 'c' ? f[5] : f[4])); return top(m).slice(0, 10); }
   function areas(R, M) { const f = L => grupo(L.filter(r => r[2] >= 0), 'area', r => r[8]), a = f(R), b = f(M); return [...b].filter(x => x[1] > 0).map(([k, v]) => ({k, n: D().L1[k]?.[1] || 'Sin área', v, t: Math.max(a.get(k) || 0, v)})).sort((x, y) => y.v - x.v); }
-  const vista = a => { const k = Object.hasOwn(X, a || '') ? a : 'empresa', e = yoE(); return `<h1>${P || e != null ? `Mi cuenta${e != null ? ': ' + esc(vis(e)) : ''}` : 'Mi cuenta'}</h1><p class="lede">Tu empresa, el mercado chileno y los países que lo abastecen, en un solo lugar.</p>${barra(k)}${k != 'ajustes' && !YO.empresa ? `<div class="dos">${elige()}${P || COPIA ? '' : '<a class="btn" href="#cuenta/ajustes">Cargar mis importaciones</a>'}</div>` : ''}${X[k]()}`; };
+  const vista = a => { const k = Object.hasOwn(X, a || '') ? a : 'inicio', e = yoE(); return `<h1>${e != null ? `${esc(vis(e))}: ${{inicio: 'tu competencia', alertas: 'tus alertas'}[k] || 'tu cuenta'}` : 'Mi usuario'}</h1><p class="lede">Tu empresa, el mercado chileno y los países que lo abastecen, en un solo lugar.</p>${barra(k)}${k != 'ajustes' && !YO.empresa ? `<div class="dos">${elige()}${P || COPIA ? '' : '<a class="btn" href="#cuenta/ajustes">Cargar mis importaciones</a>'}</div>` : ''}${X[k]()}`; };
   async function inicia(s) { YO = s; try { const d = await (await fetch('/api/propia')).json(); COPIA = !!d.copia; P = d.datos || null; CIF = !!d.cifrado; if (s.rol == 'admin') US = await (await fetch('/api/usuarios')).json(); } catch { } }
   document.addEventListener('change', async e => {
     if (e.target.id == 'cu-emp') { ls.set('ihi-emp', e.target.value); T.pinta(); }

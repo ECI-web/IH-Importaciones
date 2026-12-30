@@ -36,6 +36,18 @@ def actualizar(ih=None, hoy=None, pub=None, log=print):
         n = construir.construir(D, verbose=False)
         if viejo and (len(n['meses']) < len(viejo['meses']) or n['calidad']['cif'] < viejo['calidad']['cif'] * .9):
             shutil.copy(base + '.anterior', base); errores.append('control: la base nueva perdía datos; se conservó la anterior')
+    publicas(D, cambios, errores, hoy, log)
     e.update(ultima_revision=datetime.datetime.now().isoformat(timespec='minutes'), cambios=cambios, errores=errores); guardar(e); log('cambios', cambios, 'errores', errores)
     return e
+def publicas(D, cambios, errores, hoy, log):
+    """Compras públicas: Cenabast en cada corrida; Mercado Público (archivos grandes) una vez por semana. Si algo falla, queda lo anterior."""
+    try: import python_calamine  # noqa: F401  lee las planillas de Cenabast
+    except ImportError: log('AVISO', 'compras públicas: falta instalar python-calamine; se conservan las anteriores'); return
+    import publicas as P, publicas_fuentes as F
+    try:
+        ult = leer(F.EST, {}).get('chilecompra', ''); toca = ult < (hoy - datetime.timedelta(days=6)).isoformat()
+        cam, err = F.main(solo=None if toca else ('compras', 'contratos', 'entregas'), log=log); errores += err
+        if cam or cambios or not os.path.exists(os.path.join(D, 'publicas', 'web', 'general.json')): P.armar(D, log=log)
+        if cam: cambios.append('compras públicas')
+    except Exception as x: errores.append('Compras públicas: %s' % x); log('ERROR', errores[-1])
 if __name__ == '__main__': sys.exit(bool(actualizar(sys.argv[1] if len(sys.argv) > 1 else construir.config.IH_RUTA or construir.config.IH_URL)['errores']))

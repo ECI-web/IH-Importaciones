@@ -8,3 +8,4 @@ __pycache__/
 privado/
 .env
 config.json
+datos/publicas/web/

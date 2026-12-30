@@ -28,6 +28,7 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/IH
           path: .ih
+      - run: pip install "python-calamine>=0.4"
       - run: if [ -d .ih/docs ]; then ln -s docs .ih/web; fi
       - run: python motor/actualizar.py .ih || echo "AVISO=Una fuente no respondió. Se conservaron los datos anteriores." >> "$GITHUB_ENV"
       - run: python datos_web.py && rm -rf .ih

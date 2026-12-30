@@ -12,7 +12,7 @@ const Cuenta = T => {
   }
   const mias = L => { const f = filas(L), e = yoE(), s = new Set(L); return T.filtra(f || D().F.filter(r => r[1] == e && s.has(r[0]))); };
   const fuente = () => P ? 'tus datos cargados' : 'estimación con Aduanas', pais = i => i < 0 ? 'Sin país reconocido' : esc(D().paises[i]), sp = t => `<span>${t}</span>`;
-  const elige = () => YO.empresa ? '' : `<label>Mi empresa<select id="cu-emp"><option value="">Elige tu empresa</option>${D().empresas.map((_, i) => i).filter(i => D().conImp.has(i)).sort((a, b) => vis(a).localeCompare(vis(b), 'es')).map(i => `<option value="${D().sE[i]}" ${i == yoE() ? 'selected' : ''}>${esc(vis(i))}</option>`).join('')}</select></label>`;
+  const elige = () => YO.empresa ? '' : `<label>Mi empresa<select id="cu-emp"><option value="">Elige tu empresa</option>${D().empresas.map((_, i) => i).filter(i => D().conImp.has(i)).sort((a, b) => vis(a).localeCompare(vis(b), 'es')).map(i => `<option value="${D().sE[i]}" ${i == yoE() ? 'selected' : ''}>${esc(vis(i))}</option>`).join('')}</select></label>${yoE() == null ? '' : '<label>&nbsp;<button type="button" class="tb sel" data-sinemp>Quitar mi empresa</button></label>'}`;
   const falta = () => `<div class="def"><b>Elige tu empresa o carga tus datos</b><p>Así esta sección compara tu empresa con el mercado.</p></div>`;
   const TB = [['inicio', 'Mi competencia'], ['alertas', 'Mis alertas'], ['empresa', 'Mi empresa'], ['nacional', 'Mercado nacional'], ['internacional', 'Mercado internacional'], ['ajustes', 'Datos y correos']];
   const barra = a => `<nav class="sub" aria-label="Mi cuenta">${TB.map(([k, t]) => `<a href="#cuenta/${k}"${k == a ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;

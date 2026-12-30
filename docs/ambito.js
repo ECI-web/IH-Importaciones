@@ -68,7 +68,6 @@ const Ambito = T => {
     const f = r => P.has(r[2]) && r[1] >= 0, R = act(f), A = ant(f), g = new Map(), k = r => r[1] + '|' + r[2], pon = (L, c) => { for (const r of L || []) { let x = g.get(k(r)); if (!x) g.set(k(r), x = {e: r[1], p: r[2], v: 0, a: 0}); x[c] += mv(r); } }; pon(R, 'v'); pon(A, 'a');
     return [...g.values()].filter(x => x.e != e && x.v > 0).map(x => ({...x, y: g.get(e + '|' + x.p)?.v || 0, d: !A ? null : x.a ? x.v / x.a - 1 : 9e9}));
   }
-  const eligeE = () => YO.empresa ? '' : `<label>Mi empresa<select id="cu-emp"><option value="">Elige tu empresa</option>${D().empresas.map((_, i) => i).sort((a, b) => vis(a).localeCompare(vis(b), 'es')).map(i => `<option value="${D().sE[i]}" ${i == mia() ? 'selected' : ''}>${esc(vis(i))}</option>`).join('')}</select></label>`;
   function inicio() {
     const e = mia(); if (e == null) return `<div class="def"><b>Elige tu empresa</b><p>Así verás quién importa los mismos principios activos que tú y recibirás tus propias alertas.</p></div>`;
     const P = mios(e), L = choques(e, P).sort((a, b) => b.v - a.v), nv = L.filter(x => x.d == 9e9), su = L.filter(x => x.d != null && x.d < 9e9 && x.d >= .25), h = evalua().filter(x => x.on), us = S().med == 'c' ? 'CIF US$' : 'Envases';
@@ -110,6 +109,7 @@ const Ambito = T => {
   const raiz = () => { const v = aqui(), [, a] = location.hash.slice(1).split('/'); ve(v == 'publicas' && a || v == 'mercado' && a ? `${v}/${a}` : v); };
   function toca(e) {
     const q = s => e.target.closest?.(s); let x;
+    if (q('[data-sinemp]')) { const m = mia(); ls.set('ihi-emp', ''); SEL = SEL.filter(y => !(y.t == 'e' && y.k == D().sE[m])); if (!SEL.length) GEN = true; anota(); T.pinta(); return true; }
     if (x = q('[data-amb]')) {
       const k = x.dataset.amb; MSG = ''; if (k == 'add') { ABRE = true; T.pinta(); $('#amb-q')?.focus(); return true; } if (k == 'no') { ABRE = false; T.pinta(); return true; }
       GEN = k == 'g'; ABRE = false; if (!GEN && !SEL.length) { const m = mia(); if (m != null) SEL = [res({t: 'e', k: D().sE[m]})]; } anota(); raiz(); if (!GEN && !SEL.length) $('#amb-q')?.focus(); return true;
@@ -128,5 +128,5 @@ const Ambito = T => {
     YO = s; CF = null; try { const x = JSON.parse(ss.get('ihi-ambito') || 'null'); if (x) { SEL = x.s.map(res).filter(Boolean).slice(0, MAX); GEN = x.g || !SEL.length; } } catch { }
     if (s.login) try { const r = await fetch('/api/preferencias'), d = r.ok && await r.json(); if (d?.c) ls.set(kA(), JSON.stringify(d)); } catch { }
   }
-  return {barra, decide, cuerpo, toca, busca, fija, suma, cur, inicio, ajustes, inicia, mia, eligeE, nom, aqui, ve, raiz, sigue, usa: v => SEC.has(v), general: () => GEN};
+  return {barra, decide, cuerpo, toca, busca, fija, suma, cur, inicio, ajustes, inicia, mia, nom, aqui, ve, raiz, sigue, usa: v => SEC.has(v), general: () => GEN};
 };

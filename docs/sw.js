@@ -1,5 +1,5 @@
 // Copia sin conexión. Primero internet; si falla, lo último guardado.
-const P = 'ihi-web-', V = P + '202612301431', F = ["./", "pwa.js", "manifest.webmanifest", "iconos/icono-192.png", "puente.js", "app.css", "app.js", "calculo.js", "cuenta.js", "manual.js", "data/base.json"];
+const P = 'ihi-web-', V = P + '202612301437', F = ["./", "pwa.js", "manifest.webmanifest", "iconos/icono-192.png", "puente.js", "app.css", "app.js", "calculo.js", "cuenta.js", "manual.js", "data/base.json"];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 // las dos aplicaciones comparten dirección base: cada una borra solo sus propias copias
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(L => Promise.all(L.filter(k => k.startsWith(P) && k != V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

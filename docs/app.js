@@ -45,6 +45,7 @@ function tabla(nom, cols, rows, vacio = 'Sin importaciones para este filtro.', d
 function cuerpo(id, max = VE, q = '') {
   const {nom, cols, rows, det} = tablas[id], o = orden[nom]; let R = q ? rows.filter(r => norm(cols.filter(c => !c[1]).map(c => c[3](r)).join(' ')).includes(q)) : rows;
   if (o) R = [...R].sort((a, b) => { const x = cols[o[0]][3](a), y = cols[o[0]][3](b); return (typeof x == 'string' ? x.localeCompare(y, 'es') : x - y) * o[1]; });
+  if (MO.on) return MO.cuerpo(id, cols, R.slice(0, max), o, det);
   const fila = r => { const d = det ? det(r) : ''; return `<tr${d ? ` data-det="${esc(d)}"` : ''}>${cols.map((c, i) => { let h = c[2](r); if (d && !i && !String(h).includes('<a')) h = `<button type="button" class="lk">${h}</button>`; return `<td class="${c[1] ? 'n' : ''}">${h}</td>`; }).join('')}</tr>`; };
   return `<table><thead><tr>${cols.map((c, i) => `<th class="${c[1] ? 'n' : ''}" aria-sort="${o && o[0] == i ? o[1] > 0 ? 'ascending' : 'descending' : 'none'}"><button type="button" data-ord="${id}:${i}">${c[0]}${o && o[0] == i ? o[1] > 0 ? ' ↑' : ' ↓' : ''}</button></th>`).join('')}</tr></thead><tbody>${R.slice(0, max).map(fila).join('') || `<tr><td colspan="${cols.length}" class="mt">Nada coincide con ese texto.</td></tr>`}</tbody></table>`;
 }
@@ -190,6 +191,8 @@ V.alertas = () => {
   return `<h1>Alertas</h1><p class="lede">Calculadas con datos hasta ${mesL(D.meses.length - 1)}. Puedes recibir las importantes por correo desde <a href="#cuenta/ajustes">Mi cuenta</a>. Los umbrales son puntos de partida y conviene calibrarlos por producto.</p><div class="dos">${n('costo', 'Baja de costo (%)')}${n('categoria', 'Crecimiento de categoría (%)')}${n('reciente', 'Novedades de los últimos (meses)')}${n('silencio', 'Mínimo sin importar (meses)')}</div>
   <p><label class="chk"><input type="checkbox" id="a-mia" ${solo ? 'checked' : ''} ${yo == null ? 'disabled' : ''}> Solo principios activos de mi empresa${yo == null ? ' (primero márcala en la sección Empresa)' : `: ${esc(vis(yo))}`}</label></p><div class="g">${kpi(G.map(g => [g[0], g[5].length, g[1], 'ir:' + slug(g[0])]))}${G.map(g => panel(g[0], `<p class="nota">Se activa cuando ${g[2]}. Para: ${g[1]}.</p>` + tabla(g[3], g[4], g[5], 'Sin alertas con estos umbrales.', r => r.k ? 'cat:' + r.k : dX(r.e, r.p)), n0(g[5].length))).join('')}</div>`;
 };
+// ---- celular: mismas secciones, ordenadas de otra forma (movil.js)
+const MO = Movil({$, esc, n0, ab, pc, norm, ls, V, us2, D: () => D, S: () => S, per: () => per(), act, ant, grupo, top, sum, vis, pn, dX, mesC, mesL, abrir: k => abrir(k), cierra: () => cierra(), amplia: (...a) => amplia(...a), cuerpo: (...a) => cuerpo(...a), llave: k => llave(k), ih: () => IHW, ihL: (t, k) => ihL(t, k)});
 // ---- pintar la sección actual
 let USR = '', ANCHO = 0, IHW = '';
 const CU = Cuenta({$, D: () => D, per: () => per(), med: () => S.med, filtra: L => L.filter(r => (!S.area || (r[2] >= 0 && D.principios[r[2]][1][0] == S.area)) && (!S.atc || (r[2] >= 0 && D.principios[r[2]][1].startsWith(S.atc)))), esc, n0, ab, pc, norm, slug, ls, us2, kpi, panel, tabla, barras, lineas, anual, delta, act, ant, top, grupo, sum, mv, val, um, vis, pn, le, lp, dE, dX, dP, mesC, mesL, COL, ancho: () => CW.f, pinta: () => pinta()});
@@ -197,14 +200,14 @@ V.cuenta = a => CU.vista(a);
 // enlace a Intelligence Health; en claude.ai la dirección no admite ir directo a una ficha
 const ihL = (t, k) => /^https?:/.test(IHW) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(IHW + (/claude\.ai/.test(IHW) ? '' : `/#${t}/${k}`))}">Ver en Intelligence Health ↗</a>` : '';
 const Z = () => +ls.get('ihi-zoom') || 1;
-function medidas() { const w = Math.min(innerWidth / Z(), 1600), m = w <= 860; CW = {h: Math.round(m ? w - 54 : (w * .96 - 12) / 2 - 32), f: Math.round(m ? w - 54 : w * .96 - 32)}; ANCHO = innerWidth; }
+function medidas() { const w = Math.min(innerWidth / Z(), 1600), m = w <= 860, z = MO.on ? 40 : 54; CW = {h: Math.round(m ? w - z : (w * .96 - 12) / 2 - 32), f: Math.round(m ? w - z : w * .96 - 32)}; ANCHO = innerWidth; }
 function pinta() {
-  let [v, a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); if (!Object.hasOwn(V, v)) v = 'mercado'; tablas = {}; tid = 0; medidas();
+  let [v, a, b] = decodeURIComponent(location.hash.slice(1)).split('/'); const cel = MO.ajusta(); if (!(cel ? MO.ruta(v) : Object.hasOwn(V, v))) v = 'mercado'; tablas = {}; tid = 0; medidas();
   CTX = v == 'empresa' ? {e: D.iE.get(a) ?? D.iE.get(ls.get('ihi-emp')) ?? top(grupo(act(), 1)).find(x => x[0] >= 0)?.[0]} : v == 'principio' ? {p: D.iP.get(a) ?? top(grupo(act(), 2)).find(x => x[0] >= 0)?.[0]} : {};
-  $('#main').innerHTML = V[v](a, b); $('#filtros').hidden = ['datos', 'lanzamientos', 'alertas', 'manual'].includes(v) || (v == 'cuenta' && a == 'ajustes'); $('#f-x').hidden = S.per == 'ytd' && S.med == 'u' && !S.area && !S.atc;
+  $('#filtros').hidden = ['datos', 'lanzamientos', 'alertas', 'manual', 'mas'].includes(v) || (v == 'cuenta' && a == 'ajustes'); $('#main').innerHTML = cel ? MO.html(v, a, b) : V[v](a, b); $('#f-x').hidden = S.per == 'ytd' && S.med == 'u' && !S.area && !S.atc;
   document.querySelectorAll('#tabs a,#core a').forEach(x => { const on = x.hash == '#' + v; x.classList.toggle('on', on); if (on) { x.setAttribute('aria-current', 'page'); } else x.removeAttribute('aria-current'); });
   { const n = $(`#tabs a[href='#${v}']`), x = $('#core-x'), en = $(`#core a[href='#${v}']`); x.hidden = !!en; x.textContent = n ? n.textContent : ''; const f = $('#core'), y = en || x; f.scrollLeft = y.offsetLeft - f.clientWidth / 2 + y.offsetWidth / 2; }
-  $('#tip').hidden = true;
+  $('#tip').hidden = true; if (cel) MO.viste(v, a);
 }
 // ---- detalle: panel lateral que se abre al tocar cualquier dato
 const todos = f => D.F.filter(f), nomPer = () => per()[0], topB = (R, k, n = 10) => top(grupo(R, k)).filter(x => x[0] >= 0 && x[1] > 0).slice(0, n);
@@ -259,13 +262,14 @@ function repinta() { // lo de arriba de la pila
   $('#dw-t').textContent = x.t; $('#dw-s').innerHTML = x.s; $('#dw-b').innerHTML = x.h; $('#dw-a').hidden = pila.length < 2; $('#tip').hidden = true;
 }
 function abrir(k, el) { const d = $('#dw'); if (!d.open) pila = []; if (pila.at(-1)?.[0] == k) return; pila.push([k, el]); repinta(); if (!d.open) d.showModal(); d.scrollTop = 0; }
-function cierra() { for (const i of ['dw', 'amp', 'nov']) if ($('#' + i).open) $('#' + i).close(); }
+function cierra() { for (const i of ['dw', 'amp', 'nov', 'tit']) if ($('#' + i)?.open) $('#' + i).close(); }
 function amplia(t, s, h, id) { const f = $('#amp-f'); $('#amp-t').innerHTML = t; $('#amp-s').innerHTML = s; $('#amp-b').innerHTML = h; f.hidden = !id; f.value = ''; f.dataset.t = id || ''; if (!$('#amp').open) $('#amp').showModal(); $('#amp').scrollTop = 0; $('#tip').hidden = true; }
 function toca(e) {
   const t = e.target, q = s => t.closest(s); if (!t.closest) return;
   if (t.matches('dialog')) { const b = t.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) t.close(); return; }
   if (q('[data-x]')) return q('dialog').close();
   if (q('#dw-a')) { pila.pop(); repinta(); $('#dw').scrollTop = 0; return; }
+  if (MO.on && MO.toca(e)) return;
   const amp = q('[data-amp]'), tod = q('[data-todas]');
   if (amp || tod) {
     const p = q('.p'), c = p.cloneNode(true), id = tod ? tod.dataset.todas : p.querySelectorAll('[data-tid]').length == 1 && !p.querySelector('svg') ? p.querySelector('[data-tid]').dataset.tid : ''; const T = p.querySelector('.ph h2').innerHTML, s = p.querySelector('.ph small').innerHTML; c.querySelector('.ph').remove(); c.querySelectorAll('[data-todas]').forEach(x => x.remove());
@@ -287,29 +291,31 @@ function cinta() {
 // ---- manual, recorrido y novedades
 const resMes = () => { const u = D.meses.length - 1, x = D.F.filter(r => r[0] == u), y = D.F.filter(r => r[0] == u - 12), c = sum(x, r => r[8]), l = top(grupo(x, 1, r => r[8])).find(z => z[0] >= 0), n = Calc.lanzamientos(D, D.pares).hechos.filter(r => r.m == u).length; return `<h3>Datos de ${mesL(u)}</h3><ul><li>Se importaron US$ ${n0(c / 1e6)} millones: ${delta(c, y.length ? sum(y, r => r[8]) : null)} frente a ${mesL(u - 12)}.</li><li>${esc(vis(l[0]))} fue la empresa con mayor valor importado.</li><li>${n} registro${n == 1 ? '' : 's'} nuevo${n == 1 ? '' : 's'} del ISP se ${n == 1 ? 'importó' : 'importaron'} por primera vez.</li></ul>`; };
 const novH = L => L.map(n => `<h3>${esc(n.t)} <span class="mt">· versión ${n.v}, ${n.f.split('-').reverse().join('-')}</span></h3><ul>${n.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
-V.manual = () => `<h1>Manual de uso</h1><p class="lede">Qué hace cada sección y cómo leerla. Se completa con cada actualización de la plataforma.</p><div class="acc"><button type="button" class="btn pri" data-tour>Iniciar recorrido guiado</button></div><div class="g">${MAN.map((m, i) => `<section class="p man"><div><h3>${i + 1}. ${esc(m.t)}${m.v == NOV[0].v ? '<span class="tagm">nuevo</span>' : ''}</h3><p>${esc(m.x)}</p>${m.l.length ? `<ul>${m.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div><button type="button" class="btn" data-paso="${i}">Mostrar</button></section>`).join('')}<section class="p"><div class="ph"><h2>Palabras clave</h2></div><dl class="glo">${GLO.map(g => `<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('')}</dl></section><section class="p" data-p="novedades"><div class="ph"><h2>Novedades</h2></div>${resMes()}${novH(NOV)}</section></div>`;
+V.manual = () => `<h1>Manual de uso</h1><p class="lede">Qué hace cada sección y cómo leerla. Se completa con cada actualización de la plataforma.</p><div class="acc"><button type="button" class="btn pri" data-tour>Iniciar recorrido guiado</button></div><div class="g">${MAN.map((m, i) => !toca1(m) ? '' : `<section class="p man"><div><h3>${MAN.slice(0, i + 1).filter(toca1).length}. ${esc(m.t)}${m.v == NOV[0].v ? '<span class="tagm">nuevo</span>' : ''}</h3><p>${esc(m.x)}</p>${m.l.length ? `<ul>${m.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div><button type="button" class="btn" data-paso="${i}">Mostrar</button></section>`).join('')}<section class="p"><div class="ph"><h2>Palabras clave</h2></div><dl class="glo">${GLO.map(g => `<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('')}</dl></section><section class="p" data-p="novedades"><div class="ph"><h2>Novedades</h2></div>${resMes()}${novH(NOV)}</section></div>`;
+const toca1 = m => m.s != (MO.on ? 'pc' : 'cel'); // pasos propios de cada pantalla
 let RUTA = [], RI = 0, VUELVE = '';
 const llave = k => `ihi-${k}:${USR}`, vMayor = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); return x[0] - y[0] || x[1] - y[1]; };
 const visto = () => { ls.set(llave('version'), NOV[0].v); ls.set(llave('mes'), D.meses.at(-1)); };
-function recorre(L) { cierra(); RUTA = L; RI = 0; VUELVE = location.hash; $('#tour').hidden = false; paso(); }
+function recorre(L) { cierra(); RUTA = L.filter(toca1); if (!RUTA.length) return; RI = 0; VUELVE = location.hash; $('#tour').hidden = false; paso(); }
 function paso() {
-  const m = RUTA[RI]; if (location.hash.slice(1) != m.h) location.hash = m.h;
+  const m = RUTA[RI], h = MO.on && m.m ? m.m[0] : m.h; if (location.hash.slice(1) != h) location.hash = h;
   $('#to-n').textContent = RUTA.length > 1 ? `Paso ${RI + 1} de ${RUTA.length}` : 'Manual'; $('#to-t').textContent = m.t; $('#to-x').innerHTML = `<p>${esc(m.x)}</p>${m.l.length ? `<ul>${m.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`; $('#to-a').hidden = RI == 0; $('#to-s').hidden = RUTA.length < 2; $('#to-g').textContent = RI == RUTA.length - 1 ? 'Terminar' : 'Siguiente ›';
   setTimeout(ubica, 120);
 }
 function ubica() {
-  if ($('#tour').hidden) return; const m = RUTA[RI], el = m.sel ? $(m.sel) : null, h = $('#to-h'), c = $('#to-c'), H = innerHeight, W = innerWidth; if (el) el.scrollIntoView({block: el.closest('.top') ? 'end' : 'start'}); if (el && !el.closest('.top')) scrollBy(0, -70);
+  if ($('#tour').hidden) return; const m = RUTA[RI], sl = MO.on && m.m ? m.m[1] : m.sel, el = sl ? $(sl) : null, h = $('#to-h'), c = $('#to-c'), H = innerHeight, W = innerWidth; if (el) el.scrollIntoView({block: el.closest('.top') ? 'end' : 'start'}); if (el && !el.closest('.top')) scrollBy(0, -70);
   const b = el?.getBoundingClientRect(), ch = c.offsetHeight, cw = c.offsetWidth; let x = (W - cw) / 2, y = (H - ch) / 2;
-  if (b && b.width) { const t = Math.max(6, b.top - 6), l = Math.max(4, b.left - 6), f = Math.min(b.bottom + 6, H - ch - 26, t + H * .6), alto = Math.max(40, f - t); Object.assign(h.style, {left: l + 'px', top: t + 'px', width: Math.min(W - l - 4, b.width + 12) + 'px', height: alto + 'px'}); x = Math.min(Math.max(12, b.left), W - cw - 12); y = Math.min(t + alto + 12, H - ch - 10); } else Object.assign(h.style, {left: '50%', top: '50%', width: 0, height: 0});
+  if (b && b.width) { const t = Math.max(6, b.top - 6), l = Math.max(4, b.left - 6), f = Math.min(b.bottom + 6, H - ch - 26, t + H * .6), alto = Math.max(40, f - t); Object.assign(h.style, {left: l + 'px', top: t + 'px', width: Math.min(W - l - 4, b.width + 12) + 'px', height: alto + 'px'}); x = Math.min(Math.max(12, b.left), W - cw - 12); y = Math.min(t + alto + 12, H - ch - 10); if (MO.on && t > H * .55) y = t - ch - 14; } else Object.assign(h.style, {left: '50%', top: '50%', width: 0, height: 0});
   Object.assign(c.style, {left: x + 'px', top: Math.max(8, y) + 'px'}); $('#to-g').focus({preventScroll: true});
 }
 function finTour() { $('#tour').hidden = true; visto(); if (location.hash != VUELVE) location.hash = VUELVE || 'mercado'; else scrollTo(0, 0); }
 $('#to-g').onclick = () => { if (RI < RUTA.length - 1) { RI++; paso(); } else finTour(); }; $('#to-a').onclick = () => { if (RI) { RI--; paso(); } }; $('#to-s').onclick = finTour;
 document.addEventListener('keydown', e => { if ($('#tour').hidden) return; if (e.key == 'Escape') finTour(); else if (e.key == 'ArrowRight') $('#to-g').click(); else if (e.key == 'ArrowLeft') $('#to-a').click(); else if (e.key == 'Tab') { const L = [...$('#to-c').querySelectorAll('button:not([hidden])')], i = L.indexOf(document.activeElement); e.preventDefault(); L[(i + (e.shiftKey ? -1 : 1) + L.length) % L.length].focus(); } });
 function saluda() { // primera vez: recorrido completo; después: solo lo que cambió
-  const v = ls.get(llave('version')), m = ls.get(llave('mes')); if (!v) return recorre(MAN);
+  const v = ls.get(llave('version')), m = ls.get(llave('mes')); if (MO.on && MO.debe()) return MO.titulares(v ? null : () => recorre(MAN.filter(x => ['barra', 'titulares', 'fichas', 'mas'].includes(x.id)))); // en celular, primero los titulares
+  if (!v) return recorre(MAN);
   const N = NOV.filter(n => vMayor(n.v, v) > 0), nm = m && m < D.meses.at(-1); if (!N.length && !nm) return;
-  const P = MAN.filter(x => N.some(n => n.pasos.includes(x.id))); $('#nov-b').innerHTML = (nm ? resMes() : '') + novH(N); $('#nov-v').hidden = !P.length; $('#nov-v').onclick = () => recorre(P); $('#nov').showModal();
+  const P = MAN.filter(x => toca1(x) && N.some(n => n.pasos.includes(x.id))); $('#nov-b').innerHTML = (nm ? resMes() : '') + novH(N); $('#nov-v').hidden = !P.length; $('#nov-v').onclick = () => recorre(P); $('#nov').showModal();
 }
 $('#nov').addEventListener('close', () => visto());
 const men = v => { $('#mv').hidden = !v; $('#b-menu').setAttribute('aria-expanded', v); (v ? $('#b-menu-x') : $('#b-menu')).focus(); };
@@ -338,7 +344,7 @@ document.addEventListener('click', e => {
   toca(e);
 });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.id == 'f-per') S.per = t.value; else if (t.id == 'f-med') S.med = t.value; else if (t.id == 'f-area') S.area = t.value; else if (t.id == 'f-atc') S.atc = t.value.trim().toUpperCase(); else if (t.dataset.umb) { const u = umbrales(); u[t.dataset.umb] = Math.max(0, +t.value || 0); localStorage.setItem('ihi-umb', JSON.stringify(u)); } else if (t.id == 'a-mia') localStorage.setItem('ihi-solo', t.checked ? '1' : ''); else if (t.id == 's-emp') { location.hash = 'empresa/' + t.value; return; } else if (t.id == 's-a' || t.id == 's-b') { location.hash = `comparar/${$('#s-a').value}/${$('#s-b').value}`; return; } else return; pinta();
+  const t = e.target; if (t.dataset.ors) { const id = t.dataset.ors, i = +t.value, k = tablas[id].nom; orden[k] = [i, tablas[id].cols[i][1] ? -1 : 1]; document.querySelectorAll(`[data-tid="${id}"]`).forEach(x => { const g = x.closest('#amp'); x.innerHTML = cuerpo(id, g ? 1e5 : VE, g ? norm($('#amp-f').value) : ''); }); return; } if (t.id == 'f-per') S.per = t.value; else if (t.id == 'f-med') S.med = t.value; else if (t.id == 'f-area') S.area = t.value; else if (t.id == 'f-atc') S.atc = t.value.trim().toUpperCase(); else if (t.dataset.umb) { const u = umbrales(); u[t.dataset.umb] = Math.max(0, +t.value || 0); localStorage.setItem('ihi-umb', JSON.stringify(u)); } else if (t.id == 'a-mia') localStorage.setItem('ihi-solo', t.checked ? '1' : ''); else if (t.id == 's-emp') { location.hash = 'empresa/' + t.value; return; } else if (t.id == 's-a' || t.id == 's-b') { location.hash = `comparar/${$('#s-a').value}/${$('#s-b').value}`; return; } else return; pinta();
 });
 document.addEventListener('pointermove', e => { const x = e.target.closest?.('[data-tip]'), t = $('#tip'); if (!x || !x.dataset.tip) { t.hidden = true; return; } t.textContent = x.dataset.tip; (x.closest('dialog') || document.body).append(t); t.hidden = false; t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = Math.min(e.clientY + 14, innerHeight - t.offsetHeight - 8) + 'px'; });
 addEventListener('hashchange', () => { if (D) { cierra(); pinta(); scrollTo(0, 0); if ($('#tour').hidden) $('#main').focus({preventScroll: true}); } });

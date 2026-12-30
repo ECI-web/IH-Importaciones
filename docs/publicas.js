@@ -56,10 +56,6 @@ const Publicas = T => {
   }
   const tP = q => q < 0 ? 'Sin reconocer' : G.P[q][1], nP = q => q < 0 ? '<span class="mt">Sin reconocer</span>' : `<a href="#principio/${G.P[q][0]}">${esc(G.P[q][1])}</a>`, dPA = q => q < 0 ? '' : 'pub:' + G.P[q][0], prov = p => tc(G.prov[p][0]), lprov = t => { const i = G.iPr ??= new Map(G.prov.map((x, j) => [x[0], j])), e = G.e[i.get(t)]; return e >= 0 ? le(e) : esc(tc(t)); };
   // ---- registros ISP
-  function registros(k, e) {
-    const f = 'p/' + arch(k) + '.json', d = G && pide(f); if (!listo() || !d) return panel('Registros ISP vigentes', espera('general.json', f)); const L = e == null ? d.r : d.r.filter(r => r[4] == D().sE[e]);
-    return panel('Registros ISP vigentes', tabla('reg', [['Registro', 0, r => esc(r[0]), r => r[0]], ['Producto', 0, r => esc(r[1]), r => r[1]], ['Titular', 0, r => D().iE.has(r[4]) ? le(D().iE.get(r[4])) : esc(r[3]), r => r[3]], ['Fecha de registro', 1, r => fe(r[2]), r => r[2]]], L, 'No hay registros vigentes con este principio activo en Intelligence Health.'), n0(L.length));
-  }
   const REG = ['Con registro a su nombre', 'Con registro de otro titular', 'Sin registro vigente encontrado', 'Sin identificar'];
   const estReg = r => r[2] < 0 ? 3 : !Object.keys(D().principios[r[2]][3]).length ? 2 : r[1] < 0 ? 3 : D().principios[r[2]][3][r[1]] ? 0 : 1;
   function panelReg(R, s) {
@@ -133,5 +129,5 @@ const Publicas = T => {
     },
     lic(j, k) { const d = G && pide('p/' + arch(k) + '.json'), x = d?.l[+j]; if (!x) return {t: 'Licitación', s: '', h: espera('p/' + arch(k) + '.json')}; return {t: esc(x[7] || x[1]), s: `${esc(tc(x[2]))} · ${esc(x[3])}`, h: `<div class="acc"><a class="btn pri" target="_blank" rel="noopener" href="https://www.mercadopublico.cl/fichaLicitacion.html?idLicitacion=${encodeURIComponent(x[0])}">Abrir ${esc(x[0])} en Mercado Público ↗</a></div><div class="def"><p>${esc(x[1])}</p><p>Publicada el ${fe(x[4])}, cierre el ${fe(x[5])}${x[6] ? `, adjudicación el ${fe(x[6])}` : ''}. Pide ${n0(x[8])} unidades.</p></div><div class="g">${panel('Ofertas', tabla('dli', [['Proveedor', 0, o => lprov(o[0]) + (o[5] ? '<span class="tagm">adjudicada</span>' : ''), o => o[0]], ['Producto ofrecido', 0, o => esc(o[1]), o => o[1]], ['Precio por unidad', 1, o => (o[6] ? '' : '$ ') + T.dec(o[2]) + (o[6] ? ' ' + esc(o[6]) : ''), o => o[2]], ['Unidades adjudicadas', 1, o => o[5] ? n0(o[3]) : '–', o => o[3]], ['Monto adjudicado', 1, o => o[5] ? clp(o[4]) : '–', o => o[4]]], x[9], 'Todavía no hay ofertas publicadas.'), n0(x[9].length))}</div>`}; }
   };
-  return {vista, det, panelPA, panelEmp, registros, panelReg, reparto, dibujo, trozos, mesAmes, movs, comunes, gm, listo, pide, espera, clp, fe, suma, agrupa, prov, lprov, arch, ejeB, mesN, estReg, K, NOM, G: () => G, pre: () => { listo(); }};
+  return {vista, det, panelPA, panelEmp, panelReg, reparto, dibujo, trozos, mesAmes, movs, comunes, gm, listo, pide, espera, clp, fe, suma, agrupa, prov, lprov, arch, ejeB, mesN, estReg, K, NOM, G: () => G, pre: () => { listo(); }};
 };

@@ -21,6 +21,7 @@ html.m .mhero{background:var(--ac);color:#0b0c0f;margin:0 -20px 20px;padding:30p
 html.m .mhero h1{margin:0;font-size:clamp(34px,10.7vw,46px);font-weight:700;line-height:.98;letter-spacing:-.5px;white-space:nowrap;color:#0b0c0f}
 html.m .mhero p{margin:8px 0 0;font-size:15px;font-weight:500}html.m .mhero .cf{font-size:52px;font-weight:700;line-height:1;margin-top:18px}html.m .mhero .cl{font-size:16px;font-weight:500;margin-top:4px}
 html.m .mhero .mms{margin-top:18px;height:82px}
+html.m .mhero.osc{background:none;color:var(--ink);margin:0;padding:14px 0 22px}html.m .mhero.osc .cf{color:var(--ac);font-size:60px;margin:0}html.m .mhero.osc .cl{font-size:18px}html.m .mhero.osc p{color:#b4b9c3;font-weight:400}html.m .mhero .cf:first-child{margin-top:0}
 html.m .mfb{display:flex;gap:10px;margin-bottom:24px}
 html.m .mbus{flex:1;display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;background:#16181d;border:1px solid #4a505b;color:var(--mute);text-decoration:none;font-size:16px}html.m .mbus svg{color:var(--ac)}
 html.m .mbus input{flex:1;width:100%;height:52px;border:0;background:none;color:var(--ink);font-size:17px;padding:0;outline:0}html.m .mbus:focus-within{border-color:var(--ac)}

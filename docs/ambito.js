@@ -3,7 +3,7 @@
 // La búsqueda elegida se mantiene al cambiar de sección y solo se deja al tocar "Vista general".
 const Ambito = T => {
   const {$, esc, n0, ab, pc, norm, ls, per, act, ant, grupo, top, sum, mv, um, vis, pn, le, lp, dE, dP, dX, mesC, mesL, delta, panel, tabla, barras, lineas, kpi, V, us2, S} = T, D = () => T.D();
-  const SEC = new Set(['mercado', 'empresa', 'principio', 'publicas', 'alertas']), MAX = 3, CC = ['#35c2d6', '#d08000', '#8f6fe8'];
+  const SEC = new Set(['mercado', 'empresa', 'principio', 'publicas', 'costos', 'alertas']), MAX = 3, CC = ['#35c2d6', '#d08000', '#8f6fe8'];
   let SEL = [], GEN = true, ABRE = false, MSG = '', CF = null, YO = {};
   const ss = {get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } }};
   const res = x => { const i = (x.t == 'e' ? D().iE : D().iP).get(x.k); return i == null ? null : {...x, i}; }, nom = x => x.t == 'e' ? vis(x.i) : pn(x.i), igual = (a, b) => a.t == b.t && a.k == b.k;
@@ -14,7 +14,7 @@ const Ambito = T => {
   // atajos a lo que hay sobre la búsqueda elegida, para no tener que adivinar dónde está
   function guia(x) {
     const [v, a] = decodeURIComponent(location.hash.slice(1)).split('/'), e = x.t == 'e', f = (e ? 'empresa/' : 'principio/') + x.k, V0 = v || 'mercado';
-    return T.BU.guia(nom(x), e ? 'una empresa' : 'un principio activo', [[f, e ? 'Qué importa y cuánto' : 'Quién lo importa y cuánto', V0 == (e ? 'empresa' : 'principio')], ['publicas/resumen', e ? 'Qué le compra el Estado' : 'Qué compra el Estado', V0 == 'publicas' && a != 'compradores'], ['publicas/compradores', 'Qué hospitales reciben', V0 == 'publicas' && a == 'compradores'], ['alertas', 'Alertas', V0 == 'alertas'], ['mercado', 'Total y evolución', V0 == 'mercado']]);
+    return T.BU.guia(nom(x), e ? 'una empresa' : 'un principio activo', [[f, e ? 'Qué importa y cuánto' : 'Quién lo importa y cuánto', V0 == (e ? 'empresa' : 'principio')], ['publicas/resumen', e ? 'Qué le compra el Estado' : 'Qué compra el Estado', V0 == 'publicas' && a != 'compradores'], ['publicas/compradores', 'Qué hospitales reciben', V0 == 'publicas' && a == 'compradores'], ['costos', 'Costo y origen', V0 == 'costos'], ['alertas', 'Alertas', V0 == 'alertas'], ['mercado', 'Total y evolución', V0 == 'mercado']]);
   }
   function barra() {
     const c = cur(), pide = ABRE || (!GEN && !SEL.length);
@@ -25,10 +25,10 @@ const Ambito = T => {
     T.filtro(null); if (!SEC.has(v)) return null; if (a && (v == 'empresa' || v == 'principio')) { const t = v == 'empresa' ? 'e' : 'p'; if (GEN || SEL.length != 1 || !igual(SEL[0], {t, k: a})) fija(t, a); }
     const c = cur(), u = c.length == 1 ? c[0] : null; if (!c.length) return {modo: 'general', c}; if (c.length > 1 && v != 'alertas') return {modo: 'compara', c}; if (!u) return {modo: 'uno', c};
     if (v == 'empresa' || v == 'principio') { if ((v == 'empresa') == (u.t == 'e')) return {modo: 'ficha', c, k: u.k}; T.filtro(r => r[u.t == 'e' ? 1 : 2] == u.i); return {modo: 'cruce', c, u}; }
-    if (v == 'mercado') T.filtro(r => r[u.t == 'e' ? 1 : 2] == u.i); return {modo: 'uno', c, u};
+    if (v == 'mercado' || v == 'costos') T.filtro(r => r[u.t == 'e' ? 1 : 2] == u.i); return {modo: 'uno', c, u};
   }
   function cuerpo(v, a, b, d) {
-    if (d.modo == 'compara') return compara(d.c); if (v == 'publicas') return T.PU.vista(a, d.u); if (v == 'alertas') return V.alertas(d.c); if (v == 'mercado') return V.mercado(d.u);
+    if (d.modo == 'compara') return compara(d.c); if (v == 'publicas') return T.PU.vista(a, d.u); if (v == 'alertas') return V.alertas(d.c); if (v == 'mercado' || v == 'costos') return V[v](d.u);
     if (d.modo == 'ficha') return V[v](d.k); return v == 'empresa' ? empresas(d.u) : principios(d.u);
   }
   // ---- vistas generales de empresa y de principio activo
@@ -54,7 +54,6 @@ const Ambito = T => {
     const tb = `<div class="sc"><table class="cmp"><thead><tr><td></td>${c.map((x, i) => `<th scope="col"><i style="background:${CC[i]}"></i>${N[i]}</th>`).join('')}</tr></thead><tbody>
       ${fila('Envases importados', uni, n0)}${tx('Variación de envases', A.map((a, i) => delta(uni[i], a && sum(a, r => r[6]))))}${fila('Valor CIF', cif, x => 'US$ ' + n0(x))}${fila('CIF por envase', R.map((x, i) => uni[i] ? sum(x, r => r[10]) / uni[i] : null), us2, 'mezcla presentaciones')}
       ${tp ? fila('Importadores', R.map(x => new Set(x.map(r => r[1]).filter(y => y >= 0)).size), n0) : te ? fila('Principios activos', R.map(x => new Set(x.map(r => r[2]).filter(y => y >= 0)).size), n0) : ''}${tx(tp ? 'Principal importador' : te ? 'Lo que más trae' : 'Principal importador o producto', lid)}
-      ${tp ? fila('Titulares con registro ISP', c.map(x => Object.keys(D().principios[x.i][3]).length), n0) : te ? fila('Registros ISP vigentes', c.map(x => D().empresas[x.i][1]), n0) : ''}
       ${ok ? fila('Red pública y centros', v([0, 1]), P.clp, 'Cenabast, valor neto') + fila('Farmacias', v([2]), P.clp, 'Ley Cenabast') + fila('Envases entregados por Cenabast', q([0, 1, 2]), n0) + fila('Precio promedio en Cenabast', q([0, 1, 2]).map((x, i) => x ? v([0, 1, 2])[i] / x : null), x => '$ ' + n0(x), 'neto por envase') + (te ? '' : fila('Compras directas del Estado', c.map((x, i) => x.t == 'p' ? v([3])[i] : null), P.clp)) + tx(tp ? 'Principal proveedor de Cenabast' : te ? 'Lo que más vende a Cenabast' : 'Principal en Cenabast', pvs) : tx('Compras públicas', c.map(() => esp))}</tbody></table></div>`;
     const lin = lineas(c.map((x, i) => { const g = grupo(todo.filter(F[i]), 0); return [nom(x), D().meses.map((_, m) => g.get(m) || 0), CC[i]]; }), D().meses.map((_, m) => mesC(m)), T.val, null, T.ancho()), ej = ok && P.ejeB();
     const linP = ok ? panel('Entregado por Cenabast, mes a mes', lineas(c.map((x, i) => { const g = P.agrupa(P.movs(null, x).filter(r => r.k < 3), r => r.m, r => r.v); return [nom(x), ej.map(j => g.get(G.bm[j]) || 0), CC[i]]; }), ej.map(mesC), P.clp, null, T.ancho()), 'pesos, valor neto') : '';

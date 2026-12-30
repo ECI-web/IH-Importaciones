@@ -1,0 +1,78 @@
+'use strict';
+// Mi cuenta: mercado propio, nacional e internacional, carga de datos propios, correos y usuarios.
+// Recibe de app.js solo las herramientas de dibujo; lo que carga la empresa nunca se guarda en este equipo.
+const Cuenta = T => {
+  const {$, esc, n0, ab, pc, norm, slug, ls, kpi, panel, tabla, barras, lineas, anual, delta, act, ant, top, grupo, sum, mv, val, um, vis, pn, le, lp, dE, dX, dP, mesC, mesL, COL} = T;
+  let P = null, CIF = false, COPIA = false, YO = {}, US = null, msg = '';
+  const D = () => T.D(), H = {'X-IHI': '1'}, yoE = () => D().iE.get(YO.empresa || ls.get('ihi-emp')), local = () => !YO.login;
+  const manda = async (u, b, h = {'Content-Type': 'application/json'}) => { const r = await fetch(u, {method: 'POST', headers: {...H, ...h}, body: b}), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'No se pudo completar.'); return d; };
+  function filas(L) { // lo cargado, con la misma forma que las filas de Aduanas
+    if (!P) return null; const d = D(), iM = new Map(L.map(i => [d.meses[i], i])), e = yoE() ?? -1, iP = d.nP ??= new Map(d.principios.map((p, i) => [p[0], i])), iO = d.nO ??= new Map(d.paises.map((p, i) => [norm(p), i]));
+    return P.filas.filter(f => iM.has(f[0])).map(f => [iM.get(f[0]), e, iP.get(f[2]) ?? -1, 0, iO.get(norm(f[3])) ?? -1, 2, f[4], 0, f[5], 1, f[4] ? f[5] : 0, 0, 0]);
+  }
+  const mias = L => { const f = filas(L), e = yoE(), s = new Set(L); return T.filtra(f || D().F.filter(r => r[1] == e && s.has(r[0]))); };
+  const fuente = () => P ? 'tus datos cargados' : 'estimación con Aduanas', pais = i => i < 0 ? 'Sin país reconocido' : esc(D().paises[i]), sp = t => `<span>${t}</span>`;
+  const elige = () => YO.empresa ? '' : `<label>Mi empresa<select id="cu-emp"><option value="">Elige tu empresa</option>${D().empresas.map((_, i) => i).filter(i => D().conImp.has(i)).sort((a, b) => vis(a).localeCompare(vis(b), 'es')).map(i => `<option value="${D().sE[i]}" ${i == yoE() ? 'selected' : ''}>${esc(vis(i))}</option>`).join('')}</select></label>`;
+  const falta = () => `<div class="def"><b>Elige tu empresa o carga tus datos</b><p>Así esta sección compara tu empresa con el mercado.</p></div>`;
+  const TB = [['empresa', 'Mi empresa'], ['nacional', 'Mercado nacional'], ['internacional', 'Mercado internacional'], ['ajustes', 'Datos y correos']];
+  const barra = a => `<nav class="sub" aria-label="Mi cuenta">${TB.map(([k, t]) => `<a href="#cuenta/${k}"${k == a ? ' class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
+  const base = () => { const R = act(), M = mias(T.per()[1]), A = T.per()[2], n = A && mias(A), N = P && n && !n.length ? null : n; return {R, M, N, A: ant(), c: r => r[8]}; };
+  const X = {
+    empresa() {
+      const {R, M, N, c} = base(), e = yoE(), V = sum(M, c), u = sum(M, r => r[6]), mk = grupo(R, 2, c), g = grupo(M, 2, c), todo = D().meses.map((_, i) => i), G = grupo(mias(todo), 0), E = P && e != null ? grupo(T.filtra(D().F.filter(r => r[1] == e)), 0) : null;
+      if (e == null && !P) return falta();
+      const L = top(g).map(([p, v]) => ({p, v, u: sum(M.filter(r => r[2] == p), r => r[6]), t: mk.get(p) || 0, a: N && sum(N.filter(r => r[2] == p), c)}));
+      const K = [...G.keys()], m0 = Math.min(...K), m1 = Math.max(...K), S = [[P ? 'Tus datos' : 'Estimación', todo.map(i => P && (i < m0 || i > m1) ? null : G.get(i) || 0), COL[0]]]; if (E) S.push(['Estimación con Aduanas', todo.map(i => E.get(i) || 0), COL[1]]);
+      return `<div class="g">${kpi([['Mi valor importado', 'US$ ' + ab(V), N ? delta(V, sum(N, c)) + ' frente al año anterior' : 'sin año anterior para comparar'], ['Mis envases', ab(u), fuente()], ['Mis principios activos', new Set(M.map(r => r[2]).filter(x => x >= 0)).size, 'importados en el período'], ['Mi costo por envase', u ? T.us2(sum(M, r => r[10]) / u) : '–', 'promedio']])}
+      ${panel('Mis importaciones mes a mes', lineas(S, todo.map(mesC), val, null, T.ancho()), um() + ' · ' + fuente())}
+      ${panel('Mi posición por principio activo', tabla('cp', [['Principio activo', 0, r => lp(r.p), r => pn(r.p)], ['Mi CIF US$', 1, r => n0(r.v), r => r.v], ['Variación', 1, r => delta(r.v, r.a), r => r.a ? r.v / r.a - 1 : 9e9], ['Envases', 1, r => n0(r.u), r => r.u], ['Mercado US$', 1, r => n0(r.t), r => r.t], ['Mi parte', 1, r => r.t && r.p >= 0 ? (r.v > r.t ? '<span class="mt">más de lo publicado</span>' : pc(r.v / r.t)) : '–', r => r.t ? r.v / r.t : 0]], L, 'Sin importaciones en este período.', r => e == null ? dP(r.p) : dX(e, r.p)), fuente())}
+      ${panel('De dónde traigo', barras(top(grupo(M, 4)).slice(0, 10), i => sp(pais(i))), um(), 'h')}${panel(P ? 'Mis proveedores' : 'Mis principios activos principales', P ? barras(prov(), x => sp(esc(x))) : barras(top(grupo(M, 2)).slice(0, 10), lp, dP), um(), 'h')}</div>`;
+    },
+    nacional() {
+      const {R, M, A, c} = base(), t = sum(R, c), e = yoE(), g = grupo(R, 1, c); if (P && e != null) g.set(e, sum(M, c)); const L = top(g).filter(x => x[0] >= 0 && x[1] > 0), v = sum(M, c), pos = L.findIndex(x => x[0] == e) + 1, si = e != null || P;
+      return `<div class="g">${kpi([['Mercado importado', 'US$ ' + ab(t), delta(t, A && sum(A, c)) + ' frente al año anterior'], ['Mi participación', si && t ? pc(v / t) : '–', si ? fuente() : 'elige tu empresa'], ['Mi puesto', pos ? `${pos}.º` : '–', `entre ${L.length} empresas identificadas`], ['Empresas activas', L.length, 'con importación en el período']])}
+      ${panel('Mercado: este año y el anterior', anual(), um(), 'h')}${panel('Quién lidera', barras(top(grupo(R, 1)).filter(x => x[0] >= 0).slice(0, 10), le, dE), um(), 'h')}
+      ${panel('Áreas donde compito', tabla('ca', [['Área terapéutica', 0, r => esc(r.n), r => r.n], ['Mercado US$', 1, r => n0(r.t), r => r.t], ['Mi CIF US$', 1, r => n0(r.v), r => r.v], ['Mi parte', 1, r => pc(r.v / r.t), r => r.v / r.t]], areas(R, M), si ? 'Sin importaciones en este período.' : 'Elige tu empresa para ver esta tabla.', r => 'area:' + r.k + ':'), 'mercado con principio activo reconocido')}</div>`;
+    },
+    internacional() {
+      const {R, M, A, c} = base(), t = sum(R, c), g = grupo(R, 4, c), a = A && grupo(A, 4, c), L = top(g), m = grupo(M, 4, c), tm = sum(M, c), d = D(), todo = d.meses.map((_, i) => i), F = T.filtra(d.F), f = top(grupo(R.filter(r => r[12]), 12)).slice(0, 10), o = L[0];
+      return `<div class="g">${kpi([['Países de origen', L.length, 'con envíos a Chile en el período'], ['Origen principal', o ? pc(o[1] / t) : '–', o ? pais(o[0]) : ''], ['Fabricantes declarados', new Set(R.map(r => r[12]).filter(Boolean)).size, 'según Aduanas'], ['Mis orígenes', M.length ? new Set(M.map(r => r[4])).size : '–', M.length ? fuente() : 'elige tu empresa']])}
+      ${panel('Los tres orígenes que más pesan', lineas(L.slice(0, 3).map(([k], i) => { const q = grupo(F.filter(r => r[4] == k), 0); return [d.paises[k], todo.map(j => q.get(j) || 0), COL[i]]; }), todo.map(mesC), val, null, T.ancho()), um())}
+      ${panel('Orígenes: el mercado y mi empresa', tabla('co', [['País', 0, r => pais(r[0]), r => pais(r[0])], ['CIF US$', 1, r => n0(r[1]), r => r[1]], ['Variación', 1, r => delta(r[1], a && (a.get(r[0]) || 0)), r => a?.get(r[0]) ? r[1] / a.get(r[0]) - 1 : 9e9], ['Parte del mercado', 1, r => pc(r[1] / t), r => r[1]], ['Parte de lo mío', 1, r => tm ? pc((m.get(r[0]) || 0) / tm) : '–', r => m.get(r[0]) || 0]], L, undefined, r => `pais:${r[0]}:`))}
+      ${panel('Fabricantes con más envíos', barras(f, i => sp(esc(d.fabricantes[i]))), um() + ' · nombre declarado en Aduanas')}</div><p class="nota">Muestra lo que cada país vende a Chile. Aduanas no publica ventas entre otros países.</p>`;
+    },
+    ajustes() {
+      if (COPIA) return '<div class="def"><b>Esta copia es solo de consulta</b><p>Para cargar tus datos o recibir correos, usa la plataforma completa.</p></div>';
+      return `<div class="g"><section class="p" data-p="mis-datos"><div class="ph"><h2>Mis importaciones</h2><small>Excel o CSV, hasta 8 MB</small></div><p>Carga la planilla con las importaciones de tu empresa. La primera fila debe tener: <b>fecha, producto, envases, cif, origen</b>. Proveedor es opcional y el valor va en dólares.</p>
+      <div class="acc"><label class="btn pri" for="cu-arch">Elegir archivo</label><input type="file" id="cu-arch" accept=".csv,.xlsx" class="ocu"><button type="button" class="btn" data-cu="plantilla">Descargar plantilla</button>${P ? '<button type="button" class="btn rojo" data-cu="borrar">Borrar mis datos</button>' : ''}</div><p id="cu-msg" role="status">${esc(msg)}</p>
+      ${P ? `<div class="def"><b>${esc(P.archivo || 'Archivo cargado')}</b><p>${n0(P.filas.length)} filas cargadas el ${esc(P.fecha)}. Reconocimos el principio activo en ${pc(P.reconocidas / P.filas.length)}.${P.omitidas ? ` Omitimos ${n0(P.omitidas)} filas sin fecha, producto o cantidad.` : ''}</p></div>` : ''}
+      <p class="nota">${CIF ? 'Se guarda cifrado y solo lo ven las cuentas de tu empresa. No se comparte con Intelligence Health ni con otras empresas.' : 'En esta instalación tus datos quedan solo en memoria: se borran al apagar la plataforma y no se envían a internet.'} No pedimos tu clave de Aduanas ni tu ClaveÚnica.</p></section>
+      <section class="p h" data-p="correos"><div class="ph"><h2>Correos</h2></div>${local() ? '<p class="mt">Los correos funcionan con una cuenta en el servidor.</p>' : !YO.correo ? '<p class="mt">Tu cuenta no tiene correo. Pídele a administración que lo agregue.</p>' : `<p>Llegan a <b>${esc(YO.correo)}</b>. Puedes darte de baja cuando quieras, aquí o desde el mismo correo.</p><form id="cu-sus"><label class="chk"><input type="checkbox" name="informe" ${YO.informe ? 'checked' : ''}> Informe diario, solo los días con novedades</label><label class="chk"><input type="checkbox" name="intradia" ${YO.intradia ? 'checked' : ''}> Aviso inmediato si hay una pausa o entrada importante</label><label class="chk"><input type="checkbox" name="acepta" ${YO.informe || YO.intradia ? 'checked' : ''}> Acepto recibir estos correos</label><button class="btn pri">Guardar</button><p id="cu-sm" role="status"></p></form>${YO.rol == 'admin' ? '<p class="nota">Como administras la plataforma, siempre recibes el informe diario.</p>' : ''}`}</section>
+      <section class="p h" data-p="empresa"><div class="ph"><h2>Mi empresa</h2></div>${YO.empresa ? `<p>Tu cuenta pertenece a <b>${esc(yoE() == null ? YO.empresa : vis(yoE()))}</b>.</p>` : elige()}</section>
+      ${YO.rol == 'admin' ? `<section class="p" data-p="usuarios"><div class="ph"><h2>Usuarios</h2><small>solo administración</small></div><div class="sc"><table><thead><tr>${['Usuario', 'Correo', 'Empresa', 'Tipo', ''].map(x => `<th style="padding:7px 8px">${x}</th>`).join('')}</tr></thead><tbody>${(US || []).map(u => `<tr><td>${esc(u.nombre)}</td><td>${esc(u.correo || '–')}</td><td>${esc(u.empresa || '–')}</td><td>${u.rol == 'admin' ? 'Administración' : 'Cliente'}</td><td><button type="button" class="tb" data-act="${esc(u.nombre)}" data-v="${u.activo ? 0 : 1}">${u.activo ? 'Desactivar' : 'Activar'}</button></td></tr>`).join('')}</tbody></table></div>
+      <h3>Agregar usuario</h3><form id="cu-us" class="dos"><label>Usuario<input class="sel" name="nombre" required minlength="3" autocomplete="off"></label><label>Correo<input class="sel" name="correo" type="email"></label><label>Contraseña inicial<input class="sel" name="clave" type="password" minlength="10" required autocomplete="new-password"></label><label>Empresa<select name="empresa"><option value="">Sin asignar</option>${D().empresas.map((_, i) => i).sort((a, b) => vis(a).localeCompare(vis(b), 'es')).map(i => `<option value="${D().sE[i]}">${esc(vis(i))}</option>`).join('')}</select></label><label>Tipo<select name="rol"><option value="cliente">Cliente</option><option value="admin">Administración</option></select></label><button class="btn pri">Agregar</button></form><p id="cu-um" role="status"></p></section>` : ''}</div>`;
+    }
+  };
+  function prov() { const s = new Set(T.per()[1].map(i => D().meses[i])), m = new Map(); for (const f of P.filas) if (s.has(f[0])) m.set(f[6] || 'Sin proveedor', (m.get(f[6] || 'Sin proveedor') || 0) + (T.med() == 'c' ? f[5] : f[4])); return top(m).slice(0, 10); }
+  function areas(R, M) { const f = L => grupo(L.filter(r => r[2] >= 0), 'area', r => r[8]), a = f(R), b = f(M); return [...b].filter(x => x[1] > 0).map(([k, v]) => ({k, n: D().L1[k]?.[1] || 'Sin área', v, t: Math.max(a.get(k) || 0, v)})).sort((x, y) => y.v - x.v); }
+  const vista = a => { const k = Object.hasOwn(X, a || '') ? a : 'empresa', e = yoE(); return `<h1>${P || e != null ? `Mi cuenta${e != null ? ': ' + esc(vis(e)) : ''}` : 'Mi cuenta'}</h1><p class="lede">Tu empresa, el mercado chileno y los países que lo abastecen, en un solo lugar.</p>${barra(k)}${k != 'ajustes' && !YO.empresa ? `<div class="dos">${elige()}${P || COPIA ? '' : '<a class="btn" href="#cuenta/ajustes">Cargar mis importaciones</a>'}</div>` : ''}${X[k]()}`; };
+  async function inicia(s) { YO = s; try { const d = await (await fetch('/api/propia')).json(); COPIA = !!d.copia; P = d.datos || null; CIF = !!d.cifrado; if (s.rol == 'admin') US = await (await fetch('/api/usuarios')).json(); } catch { } }
+  document.addEventListener('change', async e => {
+    if (e.target.id == 'cu-emp') { ls.set('ihi-emp', e.target.value); T.pinta(); }
+    if (e.target.id == 'cu-arch' && e.target.files[0]) { const f = e.target.files[0]; if (f.size > 8e6) { $('#cu-msg').textContent = 'El archivo supera los 8 MB.'; return; } $('#cu-msg').textContent = 'Leyendo la planilla…'; try { const d = await manda('/api/propia', f, {'Content-Type': 'application/octet-stream', 'X-Nombre': encodeURIComponent(f.name)}); P = d.datos; CIF = d.cifrado; msg = 'Listo. Ya puedes ver tus datos en Mi empresa.'; T.pinta(); } catch (x) { $('#cu-msg').textContent = x.message; e.target.value = ''; } }
+  });
+  document.addEventListener('submit', async e => {
+    const f = e.target, d = Object.fromEntries(new FormData(f)); if (f.id != 'cu-sus' && f.id != 'cu-us') return; e.preventDefault();
+    try { if (f.id == 'cu-sus') { const x = {informe: d.informe ? 'diario' : '', intradia: !!d.intradia, acepta: !!d.acepta}; await manda('/api/suscripcion', JSON.stringify(x)); Object.assign(YO, x); $('#cu-sm').textContent = 'Guardado.'; } else { US = await manda('/api/usuarios', JSON.stringify(d)); T.pinta(); $('#cu-um').textContent = 'Usuario agregado.'; } } catch (x) { $(f.id == 'cu-sus' ? '#cu-sm' : '#cu-um').textContent = x.message; }
+  });
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-cu],[data-act]'); if (!b) return;
+    try {
+      if (b.dataset.cu == 'plantilla') { const u = URL.createObjectURL(new Blob(['\ufefffecha;producto;envases;cif;origen;proveedor\r\n2026-10-15;LOSARTAN 50 MG 30 COMPRIMIDOS;1200;3500,50;India;Proveedor de ejemplo\r\n'], {type: 'text/csv'})), a = document.createElement('a'); a.href = u; a.download = 'plantilla_mis_importaciones.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+      if (b.dataset.cu == 'borrar') { if (b.dataset.ok) { await manda('/api/propia/borrar', '{}'); P = null; msg = 'Tus datos se borraron.'; T.pinta(); } else { b.dataset.ok = 1; b.textContent = 'Toca otra vez para borrar'; } }
+      if (b.dataset.act) { US = await manda('/api/usuarios', JSON.stringify({nombre: b.dataset.act, activo: b.dataset.v == '1'})); T.pinta(); }
+    } catch (x) { const m = $('#cu-um') || $('#cu-msg'); if (m) m.textContent = x.message; }
+  });
+  return {vista, inicia, ajustes: a => a == 'ajustes'};
+};
+if (typeof module != 'undefined') module.exports = Cuenta;

@@ -1,0 +1,38 @@
+# Busca datos nuevos todos los días y publica la página.
+name: Actualización diaria
+on:
+  schedule:
+    - cron: "47 12 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: datos
+  cancel-in-progress: false
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y libarchive-tools
+      # registros del ISP ya procesados por la otra aplicación; si no está, sigue con los anteriores
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: ${{ github.repository_owner }}/IH
+          path: .ih
+      - run: if [ -d .ih/docs ]; then ln -s docs .ih/web; fi
+      - run: python motor/actualizar.py .ih || echo "::warning::Una fuente no respondió; se conservaron los datos anteriores"
+      - run: python datos_web.py && rm -rf .ih
+      - name: Guardar y publicar
+        run: |
+          git config user.name "ih-bot"
+          git config user.email "ih-bot@users.noreply.github.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "Datos $(TZ=America/Santiago date '+%d-%m-%Y')"
+          git pull --rebase
+          git push

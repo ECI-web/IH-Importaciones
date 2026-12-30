@@ -29,7 +29,7 @@ jobs:
           repository: ${{ github.repository_owner }}/IH
           path: .ih
       - run: if [ -d .ih/docs ]; then ln -s docs .ih/web; fi
-      - run: python motor/actualizar.py .ih || echo "::warning::Una fuente no respondió; se conservaron los datos anteriores"
+      - run: python motor/actualizar.py .ih || echo "AVISO=Una fuente no respondió. Se conservaron los datos anteriores." >> "$GITHUB_ENV"
       - run: python datos_web.py && rm -rf .ih
       - name: Guardar y publicar
         run: |
@@ -39,3 +39,7 @@ jobs:
           git diff --staged --quiet || git commit -m "Datos $(TZ=America/Santiago date '+%d-%m-%Y')"
           git pull --rebase
           git push
+      # GitHub avisa por correo a la cuenta dueña cuando una corrida termina con error
+      - name: Avisar si una fuente no respondió
+        if: env.AVISO != ''
+        run: echo "::error::$AVISO"; exit 1

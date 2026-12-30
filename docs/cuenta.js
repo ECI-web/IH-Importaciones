@@ -42,7 +42,7 @@ const Cuenta = T => {
       ${panel('Fabricantes con más envíos', barras(f, i => sp(esc(d.fabricantes[i]))), um() + ' · nombre declarado en Aduanas')}</div><p class="nota">Muestra lo que cada país vende a Chile. Aduanas no publica ventas entre otros países.</p>`;
     },
     ajustes() {
-      if (COPIA) return '<div class="def"><b>Esta copia es solo de consulta</b><p>Para cargar tus datos o recibir correos, usa la plataforma completa.</p></div>';
+      if (COPIA) return '<div class="def"><b>Esta es la versión pública</b><p>Muestra datos de Aduanas. La carga de planillas propias y los correos no están disponibles aquí.</p></div>';
       return `<div class="g"><section class="p" data-p="mis-datos"><div class="ph"><h2>Mis importaciones</h2><small>Excel o CSV, hasta 8 MB</small></div><p>Carga la planilla con las importaciones de tu empresa. La primera fila debe tener: <b>fecha, producto, envases, cif, origen</b>. Proveedor es opcional y el valor va en dólares.</p>
       <div class="acc"><label class="btn pri" for="cu-arch">Elegir archivo</label><input type="file" id="cu-arch" accept=".csv,.xlsx" class="ocu"><button type="button" class="btn" data-cu="plantilla">Descargar plantilla</button>${P ? '<button type="button" class="btn rojo" data-cu="borrar">Borrar mis datos</button>' : ''}</div><p id="cu-msg" role="status">${esc(msg)}</p>
       ${P ? `<div class="def"><b>${esc(P.archivo || 'Archivo cargado')}</b><p>${n0(P.filas.length)} filas cargadas el ${esc(P.fecha)}. Reconocimos el principio activo en ${pc(P.reconocidas / P.filas.length)}.${P.omitidas ? ` Omitimos ${n0(P.omitidas)} filas sin fecha, producto o cantidad.` : ''}</p></div>` : ''}

@@ -21,5 +21,8 @@ ADMINS = [x.strip().lower() for x in v('IHI_ADMIN_EMAILS', 'admin_emails').split
 RESEND = os.environ.get('RESEND_API_KEY', '')                   # los secretos solo por variable de entorno
 CLAVE = os.environ.get('IHI_CLAVE_DATOS', '')
 DE = v('IHI_MAIL_FROM', 'mail_from', 'IH- Importaciones <informes@example.com>')
+USU_PROYECTO = v('IHI_USUARIOS_PROYECTO', 'usuarios_proyecto')      # usuarios de la versión pública (Firebase). Vacío = apagado. Ver usuarios/GUIA.md
+USU_CLAVE = v('IHI_USUARIOS_CLAVE', 'usuarios_clave')            # clave web: es pública por diseño, no es una contraseña
+USU_FECHA = v('IHI_USUARIOS_FECHA', 'usuarios_fecha', __import__('datetime').date.today().isoformat())  # día en que se encendió, para las novedades
 PROXIES = int(v('IHI_PROXIES', 'proxies', 0))
 SEGURA = URL.startswith('https://') or bool(os.environ.get('COOKIE_SEGURA'))

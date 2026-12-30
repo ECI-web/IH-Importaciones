@@ -41,23 +41,15 @@ const Movil = T => {
     TL = titulares(); TI = 0; alCerrar = fin || null; historia(); if (!d.open) d.showModal(); d.querySelector('.mgo').focus(); ls.set(llave('tit'), D().meses.at(-1));
   }
   const mueve = k => { TI += k; if (TI >= TL.length) return $('#tit').close(); historia(); $('#tit .mgo').focus(); };
-  // ---- listas que se buscan al escribir
-  let BL = {}; // tipo, texto y cuántas se ven
-  function buscable(t, q = '') {
-    const d = D(), e = t == 'empresa', k = e ? 1 : 2, R = act(), A = ant(), g = grupo(R, k), a = A && grupo(A, k), z = norm(q), nom = e ? vis : pn, ver = BL.t == t && BL.q == z ? BL.n : 30; BL = {t, q: z, n: ver};
-    let L = top(g).filter(x => x[0] >= 0); if (z) { const s = new Set(L.map(x => x[0])), m = i => norm(nom(i)).includes(z) || (e && norm(d.empresas[i][0]).includes(z)); L = L.filter(x => m(x[0])).concat((e ? [...d.conImp] : d.principios.map((_, i) => i)).filter(i => !s.has(i) && m(i)).map(i => [i, 0])); }
-    if (!L.length) return `<p class="mns">Nada coincide con “${esc(q)}”.</p>${lista([fi({h: e ? '#principio' : '#empresa', t: e ? 'Buscar en principios activos' : 'Buscar en empresas'})])}`;
-    return `<p class="mno" style="margin:0">${n0(L.length)} ${z ? (L.length == 1 ? 'resultado' : 'resultados') : e ? 'empresas, de mayor a menor' : 'principios activos, de mayor a menor'} · ${S().med == 'c' ? 'valor CIF' : 'envases'}</p>` + lista(L.slice(0, ver).map(([i, v]) => fi({h: `#${t}/${e ? d.sE[i] : d.sP[i]}`, t: esc(nom(i)), s: v ? cambio(v, a && (a.get(i) || 0)) : 'sin importaciones en este período', v: v ? cifra(v) : '–'}))) + (L.length > ver ? `<button type="button" class="btn" style="margin-top:16px" data-masf>Ver más</button>` : '') + (e ? NOTA : '');
-  }
-  const pagLista = t => (t == 'empresa' ? cab('Empresas', per()[0], {bot: bFil()}) : cab('Principios activos', per()[0], {atras: 'Más', a: 'mas', bot: bFil()})) + filtrado() + `<div class="mfb"><label class="mbus">${ic('lupa')}<input type="search" id="m-q" autocomplete="off" placeholder="${t == 'empresa' ? 'Buscar empresa' : 'Buscar principio activo'}" aria-label="${t == 'empresa' ? 'Buscar empresa' : 'Buscar principio activo'}"></label></div><div id="m-l">${buscable(t)}</div>`;
+  const pagLista = v => (v == 'busqueda' ? cab('Buscar', '') : v == 'empresa' ? cab('Empresas', per()[0], {bot: bFil()}) : cab('Principios activos', per()[0], {bot: bFil()})) + T.BU.pagina(v == 'busqueda' ? '' : v == 'empresa' ? 'e' : 'p');
   // ---- secciones
   const TEMAS = [['lanzamiento-competidor', 'Lanzamientos', 'Registro nuevo y primera importación'], ['ventaja-de-costos-de-un-competidor', 'Bajas de costo', 'El envase cuesta bastante menos que antes'], ['posible-problema-de-abastecimiento', 'Posibles quiebres', 'Meses sin importar algo habitual'], ['nuevo-proveedor-internacional', 'Proveedores nuevos', 'Primera compra a un país o fabricante'], ['expansion-de-una-categoria', 'Categorías en alza', 'Clases que crecen frente al año anterior']];
   const X = {
     inicio(u1) {
-      const d = D(), R = act(), A = ant(), c = sum(R, C), u = d.meses.length - 1, g = grupo(R, 1), a = A && grupo(A, 1), Y = S().per == 'ytd' ? 'en ' + d.meses[u].slice(0, 4) : 'en el período';
+      const d = D(), R = act(), A = ant(), c = sum(R, C), u = d.meses.length - 1, Y = S().per == 'ytd' ? 'en ' + d.meses[u].slice(0, 4) : 'en el período';
       return `<div class="mhero"><h1>${u1 ? esc(T.A.nom(u1)) : 'IH- Importaciones'}</h1><p>Lo que llega a Chile · hasta ${mesL(u).replace(' de ', ' ')}</p><div class="cf">${usd(c)}</div><div class="cl">${coma('importados ' + Y, cambio(c, A && sum(A, C)))}</div>${meses(R)}</div>
-      <div class="mfb"><a class="mbus" data-ir data-foco href="#empresa">${ic('lupa')}<span>Buscar empresa</span></a><button type="button" class="mb2" data-tit>Titulares</button></div>${filtrado()}
-      ${sec(S().med == 'c' ? 'Quién trae más valor' : 'Quién trae más envases', lista(top(g).filter(x => x[0] >= 0 && x[1] > 0).slice(0, 3).map(([i, v]) => fi({h: '#empresa/' + d.sE[i], t: esc(vis(i)), s: cambio(v, a && (a.get(i) || 0)), v: cifra(v)}))) || '<p class="mns">Sin importaciones para este filtro.</p>', 'empresa')}
+      <div class="mfb"><a class="mbus" data-ir data-foco href="#busqueda">${ic('lupa')}<span>Empresa o principio activo</span></a><button type="button" class="mb2" data-tit>Titulares</button></div>${filtrado()}
+      ${T.quienes(u1, u1 ? 5 : 3)}${u1 ? '' : '<p style="margin:-8px 0 0"><a class="btn pri" data-ir href="#empresa">Ver todas las empresas</a></p>'}
       ${sec(u1 ? 'Más detalle' : 'El mercado', lista([fi({h: '#publicas/resumen', t: 'Compras públicas', s: 'Cenabast, licitaciones y quién recibe'}), fi({h: '#mercado/todo', t: u1 ? 'Ver todas las cifras' : 'Ver el mercado completo', s: 'Evolución, empresas y principios activos'})]))}${NOTA}`;
     },
     empresa(k) {
@@ -67,7 +59,7 @@ const Movil = T => {
         kp[1]?.classList.add('ig'); const L = [...riv].map(([e, s]) => [e, s.size]).sort((a, b) => b[1] - a[1]), m = Math.max(...L.map(x => x[1]), 1), pl = top(ps).filter(x => x[0] >= 0 && x[1] > 0).slice(0, 6), mp = Math.max(...pl.map(x => x[1]), 1);
         const br = (l, v, w, det) => `<div class="hb" data-det="${esc(det)}"><button type="button" class="lk">${esc(l)}</button><span><i style="width:${w}%"></i></span><span class="n">${v}</span></div>`, sin = '<p class="mns">Sin importaciones en este período.</p>';
         return cab(nom, 'Importaciones ' + per()[0].replace(/^Últ/, 'de los últ').replace(/^Todo/, 'de todo'), {f: 1, bot: `<button type="button" class="mch${mia ? ' on' : ''}" data-mia="${k}" aria-pressed="${mia}">${mia ? 'Mi empresa' : 'Seguir'}</button>`}) + pest('empresa', [
-          ['Resumen', filtrado() + (R.length ? cifras(usd(c), coma('valor importado', cambio(c, A && sum(A, C))), [[ab(u), 'envases'], [n0(Q.size), 'principios activos'], [n0(riv.size), 'rivales']]) + (per()[1].length > 1 ? sec(uni() + ' por mes', meses(R, k)) : '') : sin) + '<p class="mno">Empresa estimada: Aduanas no publica el nombre del importador.</p><div class="mse">' + pan(t, 'evolucion-por-ano') + pan(t, 'importacion-mensual') + pan(t, 'donde-destina') + pan(t, 'paises-de-origen') + cuadro('Índices IH', 'indices', kp[1]?.outerHTML) + `</div><div class="acc" style="margin-top:20px">${T.ihL('lab', k)}<button type="button" class="btn" data-fil>Cambiar período</button><button type="button" class="btn" data-print>Guardar PDF</button></div>`],
+          ['Resumen', filtrado() + (R.length ? cifras(usd(c), coma('valor importado', cambio(c, A && sum(A, C))), [[ab(u), 'envases'], [n0(Q.size), 'principios activos'], [n0(riv.size), 'rivales']]) + T.quienes({t: 'e', i}) + (per()[1].length > 1 ? sec(uni() + ' por mes', meses(R, k)) : '') : sin) + '<p class="mno">Empresa estimada: Aduanas no publica el nombre del importador.</p><div class="mse">' + pan(t, 'evolucion-por-ano') + pan(t, 'importacion-mensual') + pan(t, 'donde-destina') + pan(t, 'paises-de-origen') + cuadro('Índices IH', 'indices', kp[1]?.outerHTML) + `</div><div class="acc" style="margin-top:20px">${T.ihL('lab', k)}<button type="button" class="btn" data-fil>Cambiar período</button><button type="button" class="btn" data-print>Guardar PDF</button></div>`],
           ['Productos', pl.length ? sec('Lo que más trae', pl.map(([p, v]) => br(pn(p), cifra(v), v / mp * 100, dX(i, p))).join('')) + sec('Su lugar en cada uno', cont(t, 'su-posicion')) : sin],
           ['Rivales', L.length ? sec('Quién importa lo mismo', L.slice(0, 6).map(([e, n]) => br(vis(e), n0(n), n / m * 100, 'emp:' + d.sE[e])).join('')) + `<p class="mno">Principios activos en común con ${esc(nom)}.</p><p><a class="btn pri" data-ir href="#comparar/${k}/${d.sE[L[0][0]]}">Comparar frente a frente</a></p>` + sec('Todos los rivales', cont(t, 'competidores-directos')) : '<p class="mns">Ningún otro importador identificado trae los mismos principios activos.</p>'],
           ['Cenabast', sec('Lo que vende a Cenabast', cont(t, 'lo-que-vende')) + '<div class="mse">' + pan(t, 'registro-isp') + '</div>']]);
@@ -78,7 +70,7 @@ const Movil = T => {
       return quita(V.principio(k), t => {
         const kp = $$('.kp', t); kp[1]?.classList.add('ig'); const sn = t.querySelector('.senal');
         return cab(pn(i), `${esc(d.L1[d.principios[i][1][0]]?.[1] || 'Sin área')} · ${esc(d.principios[i][1])}`, {f: 1, bot: bFil()}) + pest('principio', [
-          ['Resumen', filtrado() + cifras(usd(c), coma('valor importado', cambio(c, A && sum(A, C))), [[ab(u), 'envases'], [u ? T.us2(sum(R, r => r[10]) / u).replace(' ', '&nbsp;') : '–', 'por envase'], [n0(new Set(R.map(r => r[1]).filter(x => x >= 0)).size), 'importadores']]) + (R.length && per()[1].length > 1 ? sec(uni() + ' por mes', meses(R, '', k)) : '') + (sn ? sec(sn.querySelector('b').innerHTML, `<p style="margin:6px 0 0">${sn.querySelector('p').innerHTML}</p><p class="mno" style="margin-top:8px">${sn.querySelector('.nota').innerHTML}</p>`) : '') + '<div class="mse">' + pan(t, 'evolucion-por-ano') + cuadro('Índices IH', 'indices', kp[1]?.outerHTML) + `</div><div class="acc" style="margin-top:20px">${T.ihL('mol', k)}</div>`],
+          ['Resumen', filtrado() + cifras(usd(c), coma('valor importado', cambio(c, A && sum(A, C))), [[ab(u), 'envases'], [u ? T.us2(sum(R, r => r[10]) / u).replace(' ', '&nbsp;') : '–', 'por envase'], [n0(new Set(R.map(r => r[1]).filter(x => x >= 0)).size), 'importadores']]) + T.quienes({t: 'p', i}) + (R.length && per()[1].length > 1 ? sec(uni() + ' por mes', meses(R, '', k)) : '') + (sn ? sec(sn.querySelector('b').innerHTML, `<p style="margin:6px 0 0">${sn.querySelector('p').innerHTML}</p><p class="mno" style="margin-top:8px">${sn.querySelector('.nota').innerHTML}</p>`) : '') + '<div class="mse">' + pan(t, 'evolucion-por-ano') + cuadro('Índices IH', 'indices', kp[1]?.outerHTML) + `</div><div class="acc" style="margin-top:20px">${T.ihL('mol', k)}</div>`],
           ['Importadores', sec('Quién lo importa', cont(t, 'quien-lo-importa')) + '<div class="mse">' + pan(t, 'tres-mayores') + '</div>' + NOTA],
           ['Destino', sec('Dónde termina lo importado', cont(t, 'donde-termina')) + '<div class="mse">' + pan(t, 'importado-y-entregado') + pan(t, 'registros-isp') + '</div>'],
           ['Costos', '<div>' + pan(t, 'cif-por-envase') + pan(t, 'con-registro-isp') + '</div>']]);
@@ -93,7 +85,7 @@ const Movil = T => {
       });
     },
     mas() {
-      const G = [['Mercado', [['mercado/todo', 'Mercado completo', 'Evolución, empresas y principios activos'], ['principio', 'Principios activos', 'Quién importa cada uno'], ['publicas', 'Compras públicas', 'Cenabast, licitaciones y quién recibe'], ['oportunidades', 'Oportunidades', 'Mucho valor y pocos rivales'], ['lanzamientos', 'Lanzamientos', 'Quién podría estar por entrar'], ['movimientos', 'Entradas y salidas', 'Quién empezó y quién dejó de importar']]], ['Mi trabajo', [['cuenta', 'Mi usuario', 'Tu competencia y tus alertas'], ['comparar', 'Comparar empresas', 'Dos empresas lado a lado']]], ['Ayuda', [['manual', 'Manual', 'Cómo usar cada sección'], ['datos', 'Datos y método', 'De dónde sale cada cifra']]]];
+      const G = [['Mercado', [['mercado/todo', 'Mercado completo', 'Evolución, empresas y principios activos'], ['empresa', 'Empresas', 'Qué importa cada una y cuánto'], ['principio', 'Principios activos', 'Quién importa cada uno'], ['publicas', 'Compras públicas', 'Cenabast, licitaciones y quién recibe'], ['oportunidades', 'Oportunidades', 'Mucho valor y pocos rivales'], ['lanzamientos', 'Lanzamientos', 'Quién podría estar por entrar'], ['movimientos', 'Entradas y salidas', 'Quién empezó y quién dejó de importar']]], ['Mi trabajo', [['cuenta', 'Mi usuario', 'Tu competencia y tus alertas'], ['comparar', 'Comparar empresas', 'Dos empresas lado a lado']]], ['Ayuda', [['manual', 'Manual', 'Cómo usar cada sección'], ['datos', 'Datos y método', 'De dónde sale cada cifra']]]];
       return cab('Más', 'Todo lo demás, ordenado por tema') + (ih() ? `<a class="mir2" style="--ot:#ffa028" data-ir href="${esc(ih())}"><span><small>Cambiar a</small><strong>Intelligence Health</strong></span>${ic('ir')}</a>` : '') + G.map(([t, L]) => sec(t, lista(L.map(([h, a, b]) => fi({h: '#' + h, t: a, s: b}))))).join('') + `${sec('Datos', lista([fi({d: 'frescura', t: 'Hasta ' + mesL(D().meses.length - 1), s: 'Toca para ver cuándo llega el próximo mes'})]))}<section class="mse"><div class="mh2"><h2>Texto y aplicación</h2></div><div id="mex"></div></section>`;
     }
   };
@@ -103,22 +95,22 @@ const Movil = T => {
     get on() { return HT.classList.contains('m'); },
     ajusta() { suelta(); const m = AN.matches; HT.classList.toggle('m', m); if (!m) { HT.classList.remove('fil'); $('#tit')?.open && $('#tit').close(); } else if (!$('#mnav')) this.arma(); return m; },
     arma() {
-      HT.style.setProperty('--ac', '#35c2d6'); const n = document.createElement('nav'); n.id = 'mnav'; n.setAttribute('aria-label', 'Principal'); n.innerHTML = [['mercado', 'inicio', 'Inicio'], ['empresa', 'emp', 'Empresas'], ['alertas', 'ale', 'Alertas'], ['mas', 'mas', 'Más'], ['cuenta', 'us', 'Usuario']].map(([h, i, t]) => `<a data-ir href="#${h}">${ic(i)}<span>${t}</span></a>`).join(''); const o = document.createElement('div'); o.id = 'mfo'; o.dataset.fcierra = ''; $('#app').append(o, n);
+      HT.style.setProperty('--ac', '#35c2d6'); const n = document.createElement('nav'); n.id = 'mnav'; n.setAttribute('aria-label', 'Principal'); n.innerHTML = [['mercado', 'inicio', 'Inicio'], ['busqueda', 'lupa', 'Buscar'], ['alertas', 'ale', 'Alertas'], ['mas', 'mas', 'Más'], ['cuenta', 'us', 'Usuario']].map(([h, i, t]) => `<a data-ir${i == 'lupa' ? ' data-foco' : ''} href="#${h}">${ic(i)}<span>${t}</span></a>`).join(''); const o = document.createElement('div'); o.id = 'mfo'; o.dataset.fcierra = ''; $('#app').append(o, n);
       const f = $('#filtros'), h = document.createElement('div'); h.className = 'mfh solom'; h.innerHTML = `<b>Filtros</b><button type="button" class="mx1" data-fcierra aria-label="Cerrar filtros">${ic('x')}</button>`; f.prepend(h); const g = document.createElement('button'); g.type = 'button'; g.className = 'mgo solom'; g.dataset.fcierra = ''; g.textContent = 'Ver resultados'; f.append(g);
     },
-    ruta: v => v == 'mas' || Object.hasOwn(V, v),
+    ruta: v => v == 'mas' || v == 'busqueda' || Object.hasOwn(V, v),
     html(v, a, b, am) {
-      if (v == 'mas') return X.mas(); const br = am ? T.A.barra() : '';
-      if (am && am.modo != 'compara') { if (v == 'mercado' && a != 'todo') return br + X.inicio(am.u); if (v == 'alertas') return br + X.alertas(a, am.c); if (v == 'empresa' || v == 'principio') return br + (am.modo == 'ficha' ? X[v](am.k) : pagLista(v)); }
+      if (v == 'mas') return X.mas(); if (v == 'busqueda') return pagLista(v); const br = am ? T.A.barra() : '';
+      if (am && am.modo != 'compara') { if (v == 'mercado' && a != 'todo') return br + X.inicio(am.u); if (v == 'alertas') return br + X.alertas(a, am.c); if ((v == 'empresa' || v == 'principio') && am.modo != 'cruce') return br + (am.modo == 'ficha' ? X[v](am.k) : pagLista(v)); }
       return br + quita(am ? T.A.cuerpo(v, a, b, am) : V[v](a, b), t => { // el resto de las secciones: título corto, una frase y los cuadros plegados
         const h = t.querySelector('h1'), l = t.querySelector('.lede'), n = am?.modo == 'compara' ? 'Comparar' : v == 'mercado' ? 'Mercado' : $(`#tabs a[href="#${v}"]`)?.textContent || h?.textContent || '', s = h ? h.innerHTML : ''; h?.remove(); if (v != 'manual') l?.remove();
         return cab(n, s && norm(s) != norm(n) && v != 'manual' ? s : '', {...(v == 'cuenta' || am ? {} : {atras: 'Más', a: 'mas'}), bot: v == 'cuenta' || $('#filtros').hidden ? '' : bFil()}) + filtrado() + (l && v != 'manual' ? `<details class="mle"><summary>Cómo leer esta sección</summary><p>${l.innerHTML.replace(' Toca cualquier dato para ver el detalle.', '')}</p></details>` : '') + t.innerHTML;
       });
     },
     viste(v, a) {
-      const r = $('#main'), on = v == 'mercado' && a == 'todo' ? 'mas' : ['mercado', 'empresa', 'alertas', 'cuenta'].includes(v) ? v : 'mas'; plega(r, [v, a || '']);
+      const r = $('#main'), on = v == 'mercado' && a == 'todo' ? 'mas' : ['empresa', 'principio', 'busqueda'].includes(v) ? 'busqueda' : ['mercado', 'alertas', 'cuenta'].includes(v) ? v : 'mas'; plega(r, [v, a || '']);
       for (const x of $$('#mnav a')) { const y = x.hash == '#' + on; x.classList.toggle('on', y); y ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'); }
-      if (v == 'mas') $('#mex').append($('#menu .tools'), $('#menu-ext')); const y = r.querySelector('nav.sub .on'); if (y) y.parentNode.scrollLeft = y.offsetLeft - 20; if (M.foco) { M.foco = 0; queueMicrotask(() => $('#m-q')?.focus()); }
+      if (v == 'mas') $('#mex').append($('#menu .tools'), $('#menu-ext')); const y = r.querySelector('nav.sub .on'); if (y) y.parentNode.scrollLeft = y.offsetLeft - 20; if (M.foco) { M.foco = 0; queueMicrotask(() => T.BU.foco()); }
     },
     // tablas: el nombre arriba, la cifra principal a la derecha y lo demás en una línea
     cuerpo(id, cols, R, o, det) { // si se ordena por una columna, esa pasa a ser la cifra; el resto se abre al tocar
@@ -135,14 +127,13 @@ const Movil = T => {
       if (x = q('[data-todas]')) { const h = x.closest('.mse')?.querySelector('h2') || x.closest('.p')?.querySelector('h2') || $('#main h1'); T.amplia(esc(h.textContent), '', `<div class="sc" data-tid="${x.dataset.todas}">${T.cuerpo(x.dataset.todas, 1e5)}</div>`, x.dataset.todas); return true; }
       if (q('[data-tit]')) { abre(); return true; } if (x = q('[data-th]')) { mueve(+x.dataset.th); return true; }
       if (q('[data-fil]')) { HT.classList.add('fil'); $('#f-per').focus({preventScroll: true}); return true; } if (q('[data-fcierra]')) { HT.classList.remove('fil'); return true; }
-      if (q('[data-fx]')) { $('#f-x').click(); return true; } if (q('[data-masf]')) { BL.n += 60; $('#m-l').innerHTML = buscable(BL.t, $('#m-q').value); return true; }
+      if (q('[data-fx]')) { $('#f-x').click(); return true; }
       if (q('[data-foco]')) M.foco = 1; const a = q('a'); if (a && a.hash == '#alertas' && location.hash == '#alertas') scrollTo(0, 0);
       if (a) { if (a.hasAttribute('data-ir')) { if (a.closest('dialog')) { alCerrar = null; if (a.hash && a.hash == location.hash) $('#tit')?.close(); } return !a.closest('#dw'); } const f = q('[data-det]')?.dataset.det || ''; if (/^par:/.test(f) && a.closest('strong,.hb')) { e.preventDefault(); abrir(f); return true; } return /^#(empresa|principio)\//.test(a.getAttribute('href') || ''); }
       const [, k, z] = (q('[data-det]')?.dataset.det || '').match(/^(emp|pa):(.+)$/) || []; if (k) { cierra(); location.hash = (k == 'emp' ? 'empresa/' : 'principio/') + z; return true; }
       return false;
     }
   };
-  document.addEventListener('input', e => { if (e.target.id == 'm-q') $('#m-l').innerHTML = buscable(BL.t, e.target.value); });
   document.addEventListener('keydown', e => { if (e.key == 'Escape') HT.classList.remove('fil'); });
   addEventListener('hashchange', () => HT.classList.remove('fil'));
   return M;

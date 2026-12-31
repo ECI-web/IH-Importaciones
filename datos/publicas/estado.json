@@ -1,8 +1,8 @@
 {
  "firmas": {
   "licitaciones/2026-12": "0x8DF6684B6A28208|6401006",
-  "compras": "\"92f78475124c66c730d5926a512b49ca5dc6631987461ff2e9cad08c66f81824\"|26207062",
-  "contratos": "\"2afe2a53e6061c058a1d7272c076adbdb3467de8e3ace5cb7e0dd87c5bbd5ee9\"|429108",
+  "compras": "\"684c38ba9ad5dc0e6521730ab39a315c14ab7e36e2f02f0a1f66b01ac769b872\"|26164920",
+  "contratos": "\"9f6f1a5221a7f4f8fb5fd70c5c82306c7f6bf1017c48f452e8d66b0828218489\"|426735",
   "entregas/2022-1": "1Y3elkKLqSNSFJi8ESrWmGxmZtRZEw1XW|Nov 6",
   "entregas/2022-2": "1udXYKT5dTMavbwiIK_pgu30FYuPWgkP4|Nov 6",
   "entregas/2023-1": "1ajOl5oKTlWO4L5v3knNlXI5AVYY46dwE|Nov 5",
@@ -61,7 +61,7 @@
   "ordenes/2025-02": "fijo",
   "ordenes/2025-01": "fijo"
  },
- "revision": "2026-12-30T16:56",
+ "revision": "2026-12-31T20:15",
  "errores": [],
  "chilecompra": "2026-12-30"
 }
